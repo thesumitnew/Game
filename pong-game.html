@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desi Pong - Indian Themed Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #FF6B35 0%, #004E89 50%, #F77F00 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 100%;
+            padding: 20px;
+        }
+
+        .title {
+            text-align: center;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            font-size: clamp(24px, 5vw, 48px);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #fff;
+            font-size: clamp(12px, 3vw, 18px);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .game-board {
+            position: relative;
+            width: 90vw;
+            max-width: 900px;
+            height: 60vw;
+            max-height: 600px;
+            background: linear-gradient(90deg, rgba(255, 165, 0, 0.1), rgba(255, 215, 0, 0.1));
+            border: 4px solid #FFD700;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5), inset 0 0 20px rgba(255, 215, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .center-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                #FFD700,
+                #FFD700 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            opacity: 0.5;
+        }
+
+        .paddle {
+            position: absolute;
+            width: 12px;
+            height: 100px;
+            background: linear-gradient(90deg, #FF6B35, #F77F00);
+            border: 2px solid #FFD700;
+            border-radius: 5px;
+            cursor: paddle;
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.8);
+        }
+
+        .paddle.left {
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .paddle.right {
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .ball {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle at 30% 30%, #FFD700, #FF6B35);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.9), 0 0 30px rgba(255, 107, 53, 0.5);
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            width: 90vw;
+            max-width: 900px;
+            gap: 20px;
+        }
+
+        .score-container {
+            flex: 1;
+            text-align: center;
+            background: rgba(255, 215, 0, 0.1);
+            padding: 15px;
+            border: 2px solid #FFD700;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .score-label {
+            color: #fff;
+            font-size: clamp(12px, 2vw, 16px);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .score {
+            color: #FFD700;
+            font-size: clamp(32px, 8vw, 56px);
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .controls {
+            text-align: center;
+            color: #fff;
+            font-size: clamp(12px, 2vw, 14px);
+            max-width: 900px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #FFD700;
+        }
+
+        .controls p {
+            margin: 5px 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #FF6B35, #F77F00);
+            color: white;
+            border: 2px solid #FFD700;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: clamp(12px, 2vw, 14px);
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #F77F00, #FF6B35);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 10;
+            display: none;
+            min-width: 250px;
+            border: 3px solid #FFD700;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+        }
+
+        .game-over.show {
+            display: block;
+        }
+
+        .game-over h2 {
+            color: #FFD700;
+            font-size: 28px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        .game-over p {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .game-over button {
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .game-board {
+                width: 95vw;
+                height: 70vw;
+                max-height: 500px;
+            }
+
+            .paddle {
+                width: 10px;
+                height: 80px;
+            }
+
+            .ball {
+                width: 14px;
+                height: 14px;
+            }
+
+            .controls {
+                font-size: 12px;
+            }
+
+            .controls p {
+                margin: 3px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-board {
+                width: 98vw;
+                height: 80vw;
+                max-height: 450px;
+            }
+
+            .paddle {
+                width: 8px;
+                height: 70px;
+            }
+
+            .ball {
+                width: 12px;
+                height: 12px;
+            }
+
+            .title {
+                font-size: 28px;
+            }
+
+            button {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .emoji {
+            font-size: 30px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">🇮🇳 Desi Pong 🇮🇳</div>
+        <div class="subtitle">खेल खेलो (Let's Play!)</div>
+        
+        <div class="game-board" id="gameBoard">
+            <div class="center-line"></div>
+            <div class="paddle left" id="leftPaddle"></div>
+            <div class="paddle right" id="rightPaddle"></div>
+            <div class="ball" id="ball"></div>
+            <div class="game-over" id="gameOverScreen">
+                <h2 id="gameOverTitle">खेल खत्म!</h2>
+                <p id="gameOverMessage">Player 1 Wins!</p>
+                <button onclick="location.reload()">फिर से खेलो (Play Again)</button>
+            </div>
+        </div>
+
+        <div class="scoreboard">
+            <div class="score-container">
+                <div class="score-label">🎮 Player (You)</div>
+                <div class="score" id="playerScore">0</div>
+            </div>
+            <div class="score-container">
+                <div class="score-label">🤖 Computer</div>
+                <div class="score" id="computerScore">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <p><strong>🖱️ Controls:</strong></p>
+            <p>⬆️⬇️ Arrow Keys or Mouse to move your paddle</p>
+            <p>First to 5 points wins! 🏆</p>
+            <div class="button-group">
+                <button id="startBtn" onclick="startGame()">▶️ Start Game</button>
+                <button id="pauseBtn" onclick="togglePause()" style="display:none;">⏸️ Pause</button>
+                <button onclick="resetGame()">🔄 Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const gameBoard = document.getElementById('gameBoard');
+        const ball = document.getElementById('ball');
+        const leftPaddle = document.getElementById('leftPaddle');
+        const rightPaddle = document.getElementById('rightPaddle');
+        const playerScoreDisplay = document.getElementById('playerScore');
+        const computerScoreDisplay = document.getElementById('computerScore');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const gameOverTitle = document.getElementById('gameOverTitle');
+        const gameOverMessage = document.getElementById('gameOverMessage');
+
+        // Game state
+        let gameRunning = false;
+        let gamePaused = false;
+        let playerScore = 0;
+        let computerScore = 0;
+
+        // Game objects
+        const gameState = {
+            ball: {
+                x: 0,
+                y: 0,
+                width: 16,
+                height: 16,
+                speedX: 0,
+                speedY: 0,
+                maxSpeed: 8
+            },
+            leftPaddle: {
+                x: 10,
+                y: 0,
+                width: 12,
+                height: 100,
+                speedY: 0
+            },
+            rightPaddle: {
+                x: 0,
+                y: 0,
+                width: 12,
+                height: 100,
+                speedY: 0
+            }
+        };
+
+        // Input handling
+        const keys = {
+            ArrowUp: false,
+            ArrowDown: false,
+            w: false,
+            s: false
+        };
+
+        let mouseY = 0;
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key in keys) {
+                keys[e.key] = true;
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key in keys) {
+                keys[e.key] = false;
+            }
+        });
+
+        gameBoard.addEventListener('mousemove', (e) => {
+            const rect = gameBoard.getBoundingClientRect();
+            mouseY = e.clientY - rect.top;
+        });
+
+        // Touch support for mobile
+        gameBoard.addEventListener('touchmove', (e) => {
+            const rect = gameBoard.getBoundingClientRect();
+            mouseY = e.touches[0].clientY - rect.top;
+            e.preventDefault();
+        });
+
+        function initGame() {
+            const boardRect = gameBoard.getBoundingClientRect();
+            gameState.ball.x = boardRect.width / 2 - gameState.ball.width / 2;
+            gameState.ball.y = boardRect.height / 2 - gameState.ball.height / 2;
+            gameState.ball.speedX = 5;
+            gameState.ball.speedY = 4;
+            
+            gameState.leftPaddle.y = boardRect.height / 2 - gameState.leftPaddle.height / 2;
+            gameState.rightPaddle.y = boardRect.height / 2 - gameState.rightPaddle.height / 2;
+            gameState.rightPaddle.x = boardRect.width - gameState.rightPaddle.width - 10;
+
+            updatePositions();
+        }
+
+        function startGame() {
+            if (!gameRunning) {
+                gameRunning = true;
+                gamePaused = false;
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('pauseBtn').style.display = 'inline-block';
+                gameOverScreen.classList.remove('show');
+                initGame();
+                gameLoop();
+            }
+        }
+
+        function togglePause() {
+            if (gameRunning) {
+                gamePaused = !gamePaused;
+                const pauseBtn = document.getElementById('pauseBtn');
+                pauseBtn.textContent = gamePaused ? '▶️ Resume' : '⏸️ Pause';
+                if (!gamePaused) {
+                    gameLoop();
+                }
+            }
+        }
+
+        function resetGame() {
+            gameRunning = false;
+            gamePaused = false;
+            playerScore = 0;
+            computerScore = 0;
+            playerScoreDisplay.textContent = '0';
+            computerScoreDisplay.textContent = '0';
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.getElementById('pauseBtn').textContent = '⏸️ Pause';
+            gameOverScreen.classList.remove('show');
+        }
+
+        function updatePositions() {
+            // Update ball position
+            ball.style.left = gameState.ball.x + 'px';
+            ball.style.top = gameState.ball.y + 'px';
+
+            // Update paddle positions
+            leftPaddle.style.top = gameState.leftPaddle.y + 'px';
+            rightPaddle.style.top = gameState.rightPaddle.y + 'px';
+        }
+
+        function updateLeftPaddle() {
+            const boardRect = gameBoard.getBoundingClientRect();
+            const speed = 7;
+
+            // Mouse control
+            if (mouseY > 0) {
+                gameState.leftPaddle.y = Math.max(0, Math.min(mouseY - gameState.leftPaddle.height / 2, boardRect.height - gameState.leftPaddle.height));
+            }
+
+            // Keyboard control
+            if (keys.ArrowUp || keys.w) {
+                gameState.leftPaddle.y = Math.max(0, gameState.leftPaddle.y - speed);
+            }
+            if (keys.ArrowDown || keys.s) {
+                gameState.leftPaddle.y = Math.min(boardRect.height - gameState.leftPaddle.height, gameState.leftPaddle.y + speed);
+            }
+        }
+
+        function updateRightPaddle() {
+            const boardRect = gameBoard.getBoundingClientRect();
+            const speed = 5;
+            const paddleCenter = gameState.rightPaddle.y + gameState.rightPaddle.height / 2;
+            const ballCenter = gameState.ball.y + gameState.ball.height / 2;
+            const targetY = Math.max(0, Math.min(ballCenter - gameState.rightPaddle.height / 2, boardRect.height - gameState.rightPaddle.height));
+
+            // Simple AI - follow the ball
+            if (Math.abs(paddleCenter - ballCenter) > 15) {
+                if (paddleCenter < ballCenter) {
+                    gameState.rightPaddle.y = Math.min(targetY, gameState.rightPaddle.y + speed);
+                } else {
+                    gameState.rightPaddle.y = Math.max(targetY, gameState.rightPaddle.y - speed);
+                }
+            }
+        }
+
+        function updateBall() {
+            const boardRect = gameBoard.getBoundingClientRect();
+            gameState.ball.x += gameState.ball.speedX;
+            gameState.ball.y += gameState.ball.speedY;
+
+            // Wall collision (top and bottom)
+            if (gameState.ball.y <= 0 || gameState.ball.y >= boardRect.height - gameState.ball.height) {
+                gameState.ball.speedY *= -1;
+                gameState.ball.y = Math.max(0, Math.min(gameState.ball.y, boardRect.height - gameState.ball.height));
+                createParticles(gameState.ball.x, gameState.ball.y);
+            }
+
+            // Left paddle collision
+            if (gameState.ball.x < gameState.leftPaddle.x + gameState.leftPaddle.width &&
+                gameState.ball.y + gameState.ball.height > gameState.leftPaddle.y &&
+                gameState.ball.y < gameState.leftPaddle.y + gameState.leftPaddle.height &&
+                gameState.ball.speedX < 0) {
+                
+                gameState.ball.speedX = Math.abs(gameState.ball.speedX);
+                gameState.ball.x = gameState.leftPaddle.x + gameState.leftPaddle.width;
+                
+                // Add spin based on where ball hit paddle
+                const hitPos = (gameState.ball.y - gameState.leftPaddle.y) / gameState.leftPaddle.height - 0.5;
+                gameState.ball.speedY += hitPos * 4;
+                gameState.ball.speedY = Math.max(-gameState.ball.maxSpeed, Math.min(gameState.ball.speedY, gameState.ball.maxSpeed));
+                
+                gameState.ball.speedX = Math.min(gameState.ball.maxSpeed, gameState.ball.speedX + 0.5);
+                createParticles(gameState.ball.x, gameState.ball.y);
+            }
+
+            // Right paddle collision
+            if (gameState.ball.x + gameState.ball.width > gameState.rightPaddle.x &&
+                gameState.ball.y + gameState.ball.height > gameState.rightPaddle.y &&
+                gameState.ball.y < gameState.rightPaddle.y + gameState.rightPaddle.height &&
+                gameState.ball.speedX > 0) {
+                
+                gameState.ball.speedX = -Math.abs(gameState.ball.speedX);
+                gameState.ball.x = gameState.rightPaddle.x - gameState.ball.width;
+                
+                // Add spin
+                const hitPos = (gameState.ball.y - gameState.rightPaddle.y) / gameState.rightPaddle.height - 0.5;
+                gameState.ball.speedY += hitPos * 4;
+                gameState.ball.speedY = Math.max(-gameState.ball.maxSpeed, Math.min(gameState.ball.speedY, gameState.ball.maxSpeed));
+                
+                gameState.ball.speedX = -Math.min(gameState.ball.maxSpeed, Math.abs(gameState.ball.speedX) + 0.5);
+                createParticles(gameState.ball.x, gameState.ball.y);
+            }
+
+            // Score points
+            if (gameState.ball.x < 0) {
+                computerScore++;
+                computerScoreDisplay.textContent = computerScore;
+                checkWin();
+                resetBall();
+            }
+
+            if (gameState.ball.x > boardRect.width) {
+                playerScore++;
+                playerScoreDisplay.textContent = playerScore;
+                checkWin();
+                resetBall();
+            }
+        }
+
+        function resetBall() {
+            const boardRect = gameBoard.getBoundingClientRect();
+            gameState.ball.x = boardRect.width / 2 - gameState.ball.width / 2;
+            gameState.ball.y = boardRect.height / 2 - gameState.ball.height / 2;
+            gameState.ball.speedX = (Math.random() > 0.5 ? 1 : -1) * 5;
+            gameState.ball.speedY = (Math.random() - 0.5) * 4;
+        }
+
+        function checkWin() {
+            if (playerScore >= 5) {
+                endGame('🎉 आप जीत गए! (You Won!)');
+            } else if (computerScore >= 5) {
+                endGame('😢 कंप्यूटर जीत गया! (Computer Won!)');
+            }
+        }
+
+        function endGame(message) {
+            gameRunning = false;
+            gamePaused = false;
+            gameOverTitle.textContent = 'खेल खत्म!';
+            gameOverMessage.textContent = message;
+            gameOverScreen.classList.add('show');
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('pauseBtn').style.display = 'none';
+        }
+
+        function createParticles(x, y) {
+            for (let i = 0; i < 3; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle emoji';
+                particle.textContent = '✨';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                gameBoard.appendChild(particle);
+
+                const angle = (Math.PI * 2 * i) / 3;
+                const velocity = 3;
+                let px = x, py = y;
+                let vx = Math.cos(angle) * velocity;
+                let vy = Math.sin(angle) * velocity;
+                let life = 30;
+
+                const animate = () => {
+                    px += vx;
+                    py += vy;
+                    life--;
+                    particle.style.left = px + 'px';
+                    particle.style.top = py + 'px';
+                    particle.style.opacity = life / 30;
+
+                    if (life > 0) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        particle.remove();
+                    }
+                };
+
+                animate();
+            }
+        }
+
+        function gameLoop() {
+            if (!gameRunning || gamePaused) return;
+
+            updateLeftPaddle();
+            updateRightPaddle();
+            updateBall();
+            updatePositions();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            const boardRect = gameBoard.getBoundingClientRect();
+            gameState.rightPaddle.x = boardRect.width - gameState.rightPaddle.width - 10;
+            updatePositions();
+        });
+    </script>
+</body>
+</html>
